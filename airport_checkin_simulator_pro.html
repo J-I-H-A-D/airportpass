@@ -27,7 +27,7 @@ main{max-width:1370px;margin:18px auto;padding:0 16px;display:grid;grid-template
 .airline-sign{position:absolute;left:18px;top:13px;background:#075b91;color:white;padding:7px 14px;border-radius:4px;font-size:12px;font-weight:900;letter-spacing:.12em;box-shadow:0 3px 8px #1235}
 .counter-number{position:absolute;right:18px;top:12px;color:#17415c;font-weight:900;font-size:12px}
 .monitor{position:absolute;right:12%;top:39px;width:88px;height:54px;background:#102b3f;border:5px solid #344f61;border-radius:5px;z-index:2;box-shadow:0 3px 5px #0003}
-.monitor:after{content:"BOARDING\\A PASS\\A READY";white-space:pre;display:block;color:#6fe0c5;font:8px/1.3 monospace;text-align:center;padding-top:5px}
+.monitor:after{content:"BOARDING\A PASS\A READY";white-space:pre;display:block;color:#6fe0c5;font:8px/1.3 monospace;text-align:center;padding-top:5px}
 .agent{position:absolute;left:42%;bottom:22px;font-size:52px;z-index:3;filter:drop-shadow(0 3px 2px #0003)}
 .desk{position:absolute;bottom:0;left:0;right:0;height:35px;background:linear-gradient(#6c8494,#344f63);border-top:5px solid #dce7ed;z-index:2}
 .belt{position:absolute;left:4%;bottom:12px;width:30%;height:10px;background:#263d4c;border-radius:8px;z-index:3}
@@ -51,6 +51,14 @@ input,select{width:100%;padding:10px;border:1px solid #cbd9e4;border-radius:8px;
 footer{text-align:center;color:#71879a;font-size:9px;padding:8px 10px 25px;letter-spacing:.08em}
 @media(max-width:850px){header{padding:0 12px}.logo{font-size:15px}.pill{padding:6px 8px}.pill b{font-size:12px}.terminal{height:160px}main{grid-template-columns:1fr;margin-top:12px}.personrow{grid-template-columns:54px 1fr auto}.avatar{width:50px;height:50px;font-size:30px}}
 @media(max-width:430px){.headright .pill:nth-child(2){display:none}.sound{font-size:10px;padding:8px}.fields{gap:7px}.btn{flex:1}.personrow{grid-template-columns:48px 1fr}.personrow .tag{grid-column:2;justify-self:start}.avatar{width:45px;height:45px}.terminal-sign{font-size:10px}}
+.touches{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.touch{background:#f6f9fb;border:2px dashed #91adbf;border-radius:11px;padding:12px;min-height:96px;text-align:left;color:var(--ink);font-size:12px}
+.touch.open{border-style:solid;border-color:#0878bd;background:#fff;animation:pop .3s}
+.touch.sys.open{background:#0d2233;color:#7ff0c8;font-family:monospace}
+.touch small{display:block;font-size:9px;letter-spacing:.1em;opacity:.6}.touch b{display:block;font-size:13px}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.arrive{animation:arrive .8s}@keyframes arrive{from{transform:translateX(220px);opacity:0}}
+.actions .btn{flex:1;padding:14px 8px}.btn:disabled{opacity:.35;cursor:default}
 </style>
 </head>
 <body>
@@ -74,19 +82,17 @@ footer{text-align:center;color:#71879a;font-size:9px;padding:8px 10px 25px;lette
   <div class="counter-scene"><div class="backwall"></div><div class="airline-sign">SKYPORT AIR</div><div class="counter-number">COUNTER 04</div><div class="monitor"></div><div class="agent" id="agent">🧑🏻‍💼</div><div class="bag">🧳</div><div class="belt"></div><div class="desk"></div></div>
   <div class="personrow"><div class="avatar" id="avatar">👨🏻</div><div><h3 id="pname">Arjun Nair</h3><div class="sub" id="pdetail">Adult • Economy • 1 passenger</div><span class="tag" id="ptype">DOMESTIC</span></div><span class="tag" id="priority">STANDARD</span></div>
   <div class="flight"><div><div class="code" id="origin">HYD</div><small>FROM • HYDERABAD</small></div><div class="route">✈ ─────</div><div><div class="code" id="dest">COK</div><small id="destination">TO • KOCHI</small></div></div>
-  <div class="notice" id="brief">Welcome to your shift. Verify the booking and passenger document, weigh the bag, then issue the boarding pass.</div>
-  <div class="fields">
-   <div class="field"><label>BOOKING REFERENCE / PNR</label><input id="pnr" maxlength="6" placeholder="6-character PNR"></div>
-   <div class="field"><label>TRAVEL DOCUMENT</label><select id="idcheck"><option value="">Select document status</option><option value="valid">Verified — details match</option><option value="mismatch">Name / details mismatch</option><option value="expired">Expired / invalid document</option></select></div>
-   <div class="field"><label>CHECKED BAGGAGE (KG)</label><input id="weight" type="number" min="0" max="100" step=".1" placeholder="Enter bag weight"></div>
-   <div class="field"><label>SEAT ASSIGNMENT</label><select id="seat"><option value="">Choose seat</option><option>12A</option><option>12B</option><option>14C</option><option>16A</option><option>18F</option><option>20C</option><option>22A</option></select></div>
+  <div class="notice" id="brief"></div>
+  <div class="touches">
+   <button class="touch" id="t0" onclick="openCard(0)"></button>
+   <button class="touch" id="t1" onclick="openCard(1)"></button>
+   <button class="touch sys" id="t2" onclick="openCard(2)"></button>
+   <button class="touch" id="t3" onclick="openCard(3)"></button>
   </div>
-  <label class="confirm"><input type="checkbox" id="danger"> Passenger confirms no prohibited or dangerous goods in baggage.</label>
   <div class="actions">
-   <button class="btn light" onclick="checkDocs()">1 · VERIFY ID & PNR</button>
-   <button class="btn light" onclick="weighBag()">2 · ACCEPT BAGGAGE</button>
-   <button class="btn blue" onclick="issuePass()">ISSUE BOARDING PASS →</button>
-   <button class="btn red" onclick="skipPassenger()">SKIP PASSENGER</button>
+   <button class="btn green" onclick="decide('pass')">✔ ISSUE BOARDING PASS</button>
+   <button class="btn blue" onclick="decide('fee')">💳 COLLECT BAG FEE + ISSUE</button>
+   <button class="btn red" onclick="decide('deny')">✖ DENY CHECK-IN</button>
   </div>
   <div class="pass" id="boarding"><h3>✓ BOARDING PASS — CHECK-IN COMPLETE</h3><div class="passgrid"><div>PASSENGER<b id="bpname"></b></div><div>FLIGHT<b id="bpflight"></b></div><div>SEAT<b id="bpseat"></b></div><div>GATE<b id="bpgate"></b></div><div>BOARDING TIME<b id="bpboard"></b></div><div>CLASS<b>ECONOMY</b></div></div><div class="barcode"></div><div class="tiny" style="text-align:center;margin-top:6px">KEEP THIS PASS READY AT THE BOARDING GATE</div></div>
  </div>
@@ -95,7 +101,7 @@ footer{text-align:center;color:#71879a;font-size:9px;padding:8px 10px 25px;lette
  <section class="panel"><div class="ph"><h2>👥 PASSENGER QUEUE</h2><span class="tiny" id="queueCount">5 WAITING</span></div><div class="queue" id="queue"></div></section>
  <section class="panel"><div class="ph"><h2>📢 AIRPORT ANNOUNCEMENTS</h2><span class="tiny">PA SYSTEM</span></div><div class="announcement"><div class="announce-text" id="announcement">Good morning. Welcome to SkyPort Airport. Please proceed to the check-in counters with your travel documents ready.</div><div class="announce-actions"><button class="btn blue" onclick="playAnnouncement()">▶ PLAY ANNOUNCEMENT</button><button class="btn light" onclick="nextAnnouncement()">NEXT ANNOUNCEMENT</button></div></div></section>
  <section class="panel"><div class="ph"><h2>📋 OPERATIONS LOG</h2><span class="tiny">LIVE</span></div><div class="log" id="log"><div class="logline">08:00 — Counter opened. Agent logged in.</div></div></section>
- <section class="panel"><div class="ph"><h2>QUICK REFERENCE</h2></div><div class="guide"><b>Training baggage allowance:</b> 15 kg checked baggage.<br><b>Document check:</b> Name must match the booking and document must be valid.<br><b>Overweight baggage:</b> Hold check-in for payment / approval.<br><b>Safety:</b> Confirm dangerous-goods declaration before issue.<br><span style="color:#8799a8">Demo rules only — actual airline policies and allowances vary.</span></div></section>
+ <section class="panel"><div class="ph"><h2>QUICK REFERENCE</h2></div><div class="guide"><b>Training baggage allowance:</b> 15 kg checked baggage.<br><b>Document check:</b> ID name must match the system and ID must not be expired.<br><b>Ticket check:</b> PNR, name and destination must match the system.<br><b>Overweight baggage:</b> Collect the fee.<br><span style="color:#8799a8">Demo rules only — actual airline policies and allowances vary.</span></div></section>
 </aside>
 </main>
 <footer>SKYPORT AIR • AIRPORT CHECK-IN TRAINING GAME • FICTIONAL AIRLINE / NOT AN ACTUAL AIRLINE SYSTEM</footer>
@@ -103,9 +109,9 @@ footer{text-align:center;color:#71879a;font-size:9px;padding:8px 10px 25px;lette
 const passengers=[
 {name:"Arjun Nair",emoji:"👨🏻",pnr:"K7M2QX",id:"valid",weight:18.5,seat:"14C",from:"HYD",to:"COK",city:"KOCHI",gate:"G12",board:"08:35"},
 {name:"Sara Thomas",emoji:"👩🏻",pnr:"P4L8ZA",id:"valid",weight:12.2,seat:"12A",from:"HYD",to:"BLR",city:"BENGALURU",gate:"G08",board:"08:50"},
-{name:"Mohammed Faiz",emoji:"👨🏽",pnr:"D9R3TN",id:"mismatch",weight:21.4,seat:"16A",from:"HYD",to:"DEL",city:"DELHI",gate:"G15",board:"09:05"},
+{name:"Mohammed Faiz",emoji:"👨🏽",pnr:"D9R3TN",idName:"Mohammed Faraz",id:"mismatch",weight:21.4,seat:"16A",from:"HYD",to:"DEL",city:"DELHI",gate:"G15",board:"09:05"},
 {name:"Ananya Menon",emoji:"👩🏽",pnr:"W2C6HF",id:"valid",weight:16,seat:"18F",from:"HYD",to:"MAA",city:"CHENNAI",gate:"G06",board:"09:20"},
-{name:"David Mathew",emoji:"👨🏼",pnr:"X5B1JU",id:"expired",weight:14.7,seat:"20C",from:"HYD",to:"TRV",city:"TRIVANDRUM",gate:"G10",board:"09:35"}
+{name:"David Mathew",emoji:"👨🏼",pnr:"X5B1JU",expiry:"MAR 2025",id:"expired",weight:14.7,seat:"20C",from:"HYD",to:"TRV",city:"TRIVANDRUM",gate:"G10",board:"09:35"}
 ];
 const announcements=[
 "Good morning. Welcome to SkyPort Airport. Please proceed to the check-in counters with your travel documents ready.",
@@ -114,19 +120,38 @@ const announcements=[
 "Final call for passengers requiring check-in assistance. Please contact the nearest airline counter.",
 "Thank you for choosing SkyPort Air. We wish you a pleasant journey."
 ];
-let current=0,served=0,score=100,minutes=0,verified=false,bagChecked=false,done=new Set(),ann=0,soundOn=true;
+let current=0,served=0,score=100,minutes=0,seen=new Set(),done=new Set(),ann=0,soundOn=true;
 const $=id=>document.getElementById(id);
 function log(msg,cls=""){let d=document.createElement("div");d.className="logline "+cls;d.textContent=$("clock").textContent+" — "+msg;$("log").prepend(d)}
 function renderQueue(){$("queue").innerHTML=passengers.map((p,i)=>`<div class="qitem ${i===current?"active":""}" onclick="selectPassenger(${i})"><div class="qface">${p.emoji}</div><div><div class="qname">${p.name}</div><div class="qsub">${p.from} → ${p.to} · ${p.pnr}</div></div><span class="qstate">${done.has(i)?"✓ DONE":i===current?"AT COUNTER":"WAITING"}</span></div>`).join("");$("queueCount").textContent=(passengers.length-done.size)+" WAITING"}
-function load(){let p=passengers[current];$("avatar").textContent=p.emoji;$("pname").textContent=p.name;$("pdetail").textContent="Adult • Economy • 1 passenger";$("pnr").value="";$("idcheck").value="";$("weight").value="";$("seat").value="";$("danger").checked=false;$("boarding").style.display="none";verified=false;bagChecked=false;$("brief").textContent="Verify the booking and passenger document, weigh the bag, then issue the boarding pass.";$("origin").textContent=p.from;$("dest").textContent=p.to;$("destination").textContent="TO • "+p.city;renderQueue()}
-function selectPassenger(i){if(done.has(i))return;current=i;load()}
+const CARDS=["🎫 TOUCH TICKET","🪪 TOUCH PHOTO ID","🖥️ TOUCH SYSTEM","🧳 TOUCH TO WEIGH BAG"];
+function cards(p){return[
+ `<small>E-TICKET</small><b>${p.name}</b>PNR ${p.pnr}<br>${p.from} → ${p.to}`,
+ `<small>PHOTO ID (GAME)</small><span style="font-size:28px">${p.emoji}</span><b>${p.idName||p.name}</b>Valid till ${p.expiry||"AUG 2031"}`,
+ `<small>BOOKING RECORD</small><b>${p.name}</b>PNR ${p.pnr}<br>${p.from} → ${p.to}<br>Seat ${p.seat} · Gate ${p.gate}`,
+ `<small>SCALE · LIMIT 15 KG</small><b style="font-size:26px">${p.weight.toFixed(1)} kg</b>`]}
+function speak(text,pitch=1){if(!soundOn||!("speechSynthesis"in window))return;let u=new SpeechSynthesisUtterance(text);u.lang="en-IN";u.rate=.95;u.pitch=pitch;speechSynthesis.speak(u)}
+function voice(p){return /👩/.test(p.emoji)?1.35:.8}
+function lock(){document.querySelectorAll(".actions .btn").forEach(b=>b.disabled=done.has(current)||seen.size<4)}
+function openCard(i){if(done.has(current))return;let p=passengers[current];
+if(!seen.size)speak("Hello, I am "+p.name+". I am flying to "+p.city+".",voice(p));
+if(!seen.has(i))speak(["Here is my ticket.","Here is my I D.","Booking found.","Bag weight, "+p.weight+" kilograms."][i],i<2?voice(p):1);
+seen.add(i);$("t"+i).classList.add("open");$("t"+i).innerHTML=cards(passengers[current])[i];lock()}
+function load(){if("speechSynthesis"in window)speechSynthesis.cancel();let p=passengers[current];seen=new Set();$("avatar").textContent=p.emoji;$("pname").textContent=p.name;$("boarding").style.display="none";CARDS.forEach((t,i)=>{$("t"+i).className="touch"+(i===2?" sys":"");$("t"+i).textContent=t});$("brief").textContent="Touch all four items, cross-check them, then decide.";$("origin").textContent=p.from;$("dest").textContent=p.to;$("destination").textContent="TO • "+p.city;let row=document.querySelector(".personrow");row.classList.remove("arrive");void row.offsetWidth;row.classList.add("arrive");renderQueue();lock()}
+function selectPassenger(i){if(done.has(i)||done.has(current)&&done.size<passengers.length)return;current=i;load()}
 function updateStats(){$("served").textContent=served;$("score").textContent=score+"%"}
-function checkDocs(){let p=passengers[current];if($("pnr").value.trim().toUpperCase()!==p.pnr){verified=false;$("brief").textContent="PNR does not match the passenger booking. Check the reference again.";log("PNR mismatch for "+p.name,"bad");score=Math.max(0,score-4);updateStats();return}if($("idcheck").value!=="valid"){verified=false;$("brief").textContent="Document issue. Do not issue the boarding pass until it is resolved.";log("Document verification failed for "+p.name,"bad");score=Math.max(0,score-4);updateStats();return}verified=true;$("brief").textContent="Booking and travel document verified. Continue with baggage acceptance.";log("Booking and ID verified for "+p.name,"good")}
-function weighBag(){let w=Number($("weight").value);if($("weight").value===""){log("Enter baggage weight first.","bad");return}if(w>15){bagChecked=false;$("brief").textContent="Overweight baggage: "+(w-15).toFixed(1)+" kg above the 15 kg training allowance. Hold check-in for excess baggage payment / approval.";log("Baggage overweight: "+w+" kg. Payment or approval required.","bad")}else{bagChecked=true;$("brief").textContent="Baggage accepted at "+w+" kg. Within the training allowance.";log("Baggage accepted and tagged: "+w+" kg.","good")}}
-function issuePass(){let p=passengers[current],errors=[];if(!verified)errors.push("verify ID and PNR");if(!bagChecked)errors.push("accept baggage");if(!$("danger").checked)errors.push("complete dangerous-goods confirmation");if(!$("seat").value)errors.push("assign a seat");if(errors.length){$("brief").textContent="Check-in blocked. Please "+errors.join(", ")+".";
-log("Check-in blocked: "+errors.join(", ")+".","bad");score=Math.max(0,score-2);updateStats();return}
-$("bpname").textContent=p.name;$("bpflight").textContent="SP 204 · "+p.from+"–"+p.to;$("bpseat").textContent=$("seat").value;$("bpgate").textContent=p.gate;$("bpboard").textContent=p.board;$("boarding").style.display="block";done.add(current);served++;$("brief").textContent="Check-in completed successfully. Boarding pass issued. Direct the passenger to gate "+p.gate+".";log("Boarding pass issued: "+p.name+" · Seat "+$("seat").value,"good");updateStats();renderQueue();if(served===passengers.length){$("counterState").textContent="SHIFT COMPLETE";$("brief").textContent="All passengers processed. Excellent work — your shift is complete."}}
-function skipPassenger(){let next=passengers.findIndex((p,i)=>!done.has(i)&&i!==current);if(next<0){next=passengers.findIndex((p,i)=>!done.has(i));if(next<0){$("brief").textContent="All passengers have been processed. Shift complete!";return}}score=Math.max(0,score-3);log("Passenger skipped. Service score reduced.","bad");updateStats();current=next;load()}
+function decide(choice){let p=passengers[current];if(done.has(current)||seen.size<4)return;
+let problem=p.idName?"ID name does not match the booking":p.expiry?"ID has expired":"";
+let right=problem?"deny":p.weight>15?"fee":"pass";
+if(choice!==right){score=Math.max(0,score-10);updateStats();speak("Please check again.");$("brief").textContent="Not correct. Check the ID name, expiry date and bag weight again.";log("Wrong decision for "+p.name,"bad");return}
+done.add(current);if(choice!=="deny"){served++;$("bpname").textContent=p.name;$("bpflight").textContent="SP 204 · "+p.from+"–"+p.to;$("bpseat").textContent=p.seat;$("bpgate").textContent=p.gate;$("bpboard").textContent=p.board;$("boarding").style.display="block"}
+updateStats();renderQueue();lock();
+let msg=choice==="deny"?"Check-in denied: "+problem+".":"Boarding pass issued."+(choice==="fee"?" Excess bag fee collected.":"");
+$("brief").textContent=msg;log(p.name+": "+msg,"good");
+speak(choice==="deny"?"Sorry, I cannot check you in. "+problem+".":msg+" Please go to gate "+p.gate.split("").join(" ")+".");
+speak(choice==="deny"?"Oh no. I will go to the help desk.":"Thank you!",voice(p));
+if(done.size===passengers.length){$("counterState").textContent="SHIFT COMPLETE";$("brief").textContent=msg+" Shift complete. Service score "+score+"%.";return}
+setTimeout(()=>{current=passengers.findIndex((x,i)=>!done.has(i));load()},choice==="deny"?1800:3000)}
 function toggleSound(){soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊 Voice: ON":"🔇 Voice: OFF";if(!soundOn&&"speechSynthesis"in window)speechSynthesis.cancel()}
 function playAnnouncement(){let text=$("announcement").textContent;if(!soundOn){log("Voice announcements are muted.");return}if(!("speechSynthesis"in window)){log("Speech playback is not supported in this browser.","bad");return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.rate=.88;u.pitch=.9;u.volume=1;speechSynthesis.speak(u);log("Public-address announcement played.","good")}
 function nextAnnouncement(){ann=(ann+1)%announcements.length;$("announcement").textContent=announcements[ann]}
